@@ -15,7 +15,7 @@ import { createDyadEngine } from "@/ipc/utils/llm_engine_provider";
 import { fastTextOutput } from "@/ipc/utils/stream_text_utils";
 import { IS_TEST_BUILD } from "@/ipc/utils/test_utils";
 import { getDyadEngineBaseUrl } from "@/ipc/utils/dyad_engine_url";
-import { getTestFetchOption } from "@/ipc/utils/test_fetch_override";
+import { getMainProcessFetchOption } from "@/ipc/utils/system_proxy_fetch";
 import { getOpenRouterAppAttributionHeaders } from "@/ipc/utils/openrouter_attribution";
 import { GPT_5_6_LUNA_MODEL_NAME } from "@/ipc/shared/language_model_constants";
 
@@ -126,7 +126,7 @@ export async function validateProviderApiKey({
  * without using quota.
  */
 async function validateGoogleApiKey(apiKey: string): Promise<{ ok: true }> {
-  const fetchImpl = getTestFetchOption().fetch ?? fetch;
+  const fetchImpl = getMainProcessFetchOption().fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), VALIDATION_TIMEOUT_MS);
   try {
@@ -210,7 +210,7 @@ async function createValidationModel(
         apiKey,
         baseURL: getOpenRouterBaseUrl(),
         headers: getOpenRouterAppAttributionHeaders(),
-        ...getTestFetchOption(),
+        ...getMainProcessFetchOption(),
       });
       return openrouter("openrouter/free");
     }
@@ -220,7 +220,7 @@ async function createValidationModel(
         apiKey,
         modelSelection: DYAD_VALIDATION_MODEL,
         baseURL: getDyadEngineBaseUrl(),
-        ...getTestFetchOption(),
+        ...getMainProcessFetchOption(),
         dyadOptions: {
           enableLazyEdits: false,
           enableSmartFilesContext: false,

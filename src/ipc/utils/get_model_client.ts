@@ -46,7 +46,7 @@ import { createOllamaProvider } from "./ollama_provider";
 import { getOllamaApiUrl } from "../handlers/local_model_ollama_handler";
 import { createFallback } from "./fallback_ai_model";
 import { getDyadEngineBaseUrl } from "./dyad_engine_url";
-import { getTestFetchOption } from "./test_fetch_override";
+import { getMainProcessFetchOption } from "./system_proxy_fetch";
 import { DyadError, DyadErrorKind } from "@/errors/dyad_error";
 import {
   findInvalidProviderApiKeyCharacter,
@@ -70,7 +70,8 @@ import { subscriptionBillingKey } from "../services/subscription_billing";
 export { setModelClientFetchForTesting } from "./test_fetch_override";
 
 function getModelClientFetchOption(): { fetch?: FetchFunction } {
-  return getTestFetchOption();
+  // Test override first, otherwise honour the OS proxy (see system_proxy_fetch.ts).
+  return getMainProcessFetchOption();
 }
 
 const AUTO_MODEL_ALIASES = [
